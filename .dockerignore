@@ -10,3 +10,6 @@ standalone.html
 *.key
 *.key.pub
 deploy.sh
+*.conf
+SHARE.json
+.github/

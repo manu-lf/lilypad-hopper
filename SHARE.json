@@ -1,0 +1,8 @@
+{
+  "client":  { "slug": "leapfrog", "name": "Leapfrog Technology" },
+  "prime":   null,
+  "demo":    { "name": "lilypad-hopper", "kind": "internal", "builtOn": "2026-10-29",
+               "description": "Playable frog-hopping arcade game in bitwrench.js + SVG + Web Audio; a showcase of the Lilypad demo pipeline." },
+  "access":  { "user": null, "pass": null },
+  "owner":   "Manu Chatterjee"
+}

@@ -15,3 +15,4 @@ lilypad_*
 node_modules/
 standalone.html
 .DS_Store
+.claude/

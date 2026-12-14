@@ -89,6 +89,28 @@
     });
   }
 
+  // Keyframe animations (bw.css has no @keyframes helper, so this one block is a plain string).
+  function animCss() {
+    return [
+      '@keyframes hop_pop { 0% { transform: scale(.82) translateY(14px); opacity: 0 } 60% { transform: scale(1.03); opacity: 1 } 100% { transform: none } }',
+      '@keyframes hop_bob { 0%,100% { transform: translateY(0) rotate(-3deg) } 50% { transform: translateY(-7px) rotate(3deg) } }',
+      '@keyframes hop_bump { 0% { transform: scale(1) } 35% { transform: scale(1.28); color: ' + P.primary.base + ' } 100% { transform: scale(1) } }',
+      '@keyframes hop_glow { 0%,100% { box-shadow: 0 0 0 0 rgba(3,142,67,.45) } 50% { box-shadow: 0 0 0 10px rgba(3,142,67,0) } }',
+      '@keyframes hop_shimmer { 0% { background-position: 0% 50% } 100% { background-position: 200% 50% } }',
+      '.hop_sheet { animation: hop_pop .38s cubic-bezier(.2,.9,.3,1.2) both }',
+      '.hop_overlay.hop_hidden .hop_sheet { animation: none }',
+      '.hop_frog_icon { animation: hop_bob 2.2s ease-in-out infinite; transform-origin: 50% 80% }',
+      '.hop_bump { display: inline-block; animation: hop_bump .42s ease-out }',
+      '.hop_sheet .bw_btn_primary { animation: hop_glow 1.8s ease-in-out infinite }',
+      '.hop_title h1 span, .hop_sheet h2 span { background: linear-gradient(90deg,' + P.primary.base + ',#00DF66,#D4F479,#00DF66,' + P.primary.base + '); background-size: 200% 100%;' +
+        ' -webkit-background-clip: text; background-clip: text; color: transparent; animation: hop_shimmer 4s linear infinite }',
+      '.hop_runstats { display: grid; grid-template-columns: repeat(2, minmax(0,1fr)); gap: 6px 12px; margin: 10px 0 14px; text-align: left; font-size: .85rem }',
+      '.hop_runstats b { font-variant-numeric: tabular-nums; color: ' + P.secondary.base + ' }',
+      '.hop_zone { font-weight: 700; color: ' + P.primary.base + ' }',
+      '@media (prefers-reduced-motion: reduce) { .hop_sheet, .hop_frog_icon, .hop_bump, .hop_sheet .bw_btn_primary, .hop_title h1 span, .hop_sheet h2 span { animation: none !important } }'
+    ].join('\n');
+  }
+
   // --- small TACO helpers ---
   function key(k) { return { t: 'kbd', a: { class: 'hop_key' }, c: k }; }
   function logoImg(cls) { return { t: 'img', a: { class: cls || 'logo', src: LOGO, alt: 'Leapfrog Technology' } }; }
@@ -136,7 +158,8 @@
     return { t: 'div', a: { class: 'hop_sheet' }, c: [
       frogIcon(),
       { t: 'h2', c: ['Lilypad ', { t: 'span', c: 'Hopper' }] },
-      { t: 'p', c: 'Hop up the pond, pad to pad. Land on the lily pads, not the water. Snack on flies. And keep moving: the pond scrolls, and it gets faster.' },
+      { t: 'p', c: 'Hop up the pond, pad to pad. Land on the lily pads, not the water. Snack on flies, grab the golden ones, and keep moving: the pond scrolls, and it gets faster.' },
+      { t: 'p', a: { class: 'bw_text_muted bw_fs_sm', style: 'margin-top:-6px' }, c: 'Quick hops build a combo (\u00d72, \u00d73). Every safe bank opens a new zone.' },
       bw.makeButton({ text: 'Hop in', variant: 'primary', size: 'lg', onclick: function (e) { e.stopPropagation(); Game.input('start'); } }),
       { t: 'p', a: { class: 'bw_text_muted bw_fs_sm', style: 'margin:12px 0 0' }, c: [key('Space'), ' or tap to start'] }
     ] };
@@ -156,7 +179,13 @@
       livesRow(0),
       { t: 'div', a: { class: 'bw_text_muted bw_fs_sm', style: 'letter-spacing:.08em;text-transform:uppercase' }, c: 'Final score' },
       { t: 'div', a: { class: 'hop_big' }, c: String(d.score) },
-      { t: 'p', a: { class: 'bw_text_muted bw_fs_sm' }, c: d.newBest ? [bw.makeBadge({ text: 'New best!', variant: 'primary', pill: true })] : ['Best ' + d.best] },
+      { t: 'p', a: { class: 'bw_text_muted bw_fs_sm', style: 'margin:0' }, c: d.newBest ? [bw.makeBadge({ text: 'New best!', variant: 'primary', pill: true })] : ['Best ' + d.best] },
+      { t: 'div', a: { class: 'hop_runstats' }, c: [
+        { t: 'span', c: ['Reached ', { t: 'span', a: { class: 'hop_zone' }, c: d.zone || '' }] },
+        { t: 'span', c: ['Rows ', { t: 'b', c: String(d.rows || 0) }] },
+        { t: 'span', c: ['Flies ', { t: 'b', c: String(d.flies || 0) }, d.goldens ? ' (' + d.goldens + ' golden)' : ''] },
+        { t: 'span', c: ['Best streak ', { t: 'b', c: String(d.maxStreak || 0) }] }
+      ] },
       bw.makeButton({ text: 'Hop again', variant: 'primary', size: 'lg', onclick: function (e) { e.stopPropagation(); Game.input('start'); } }),
       { t: 'p', a: { class: 'bw_text_muted bw_fs_sm', style: 'margin:12px 0 0' }, c: [key('Space'), ' or tap'] },
       { t: 'p', a: { class: 'hop_tag' }, c: [{ t: 'a', a: { href: 'https://www.lftechnology.com', target: '_blank', rel: 'noopener' }, c: 'Hop on with Leapfrog!' }] }
@@ -195,6 +224,7 @@
             { t: 'div', a: { id: 'hud_streak' }, c: bw.makeStatCard({ value: '0', label: 'Streak' }) },
             { t: 'div', a: { id: 'hud_lives' }, c: bw.makeStatCard({ value: String(Game.LIVES), label: 'Lives' }) }
           ] },
+          { t: 'div', a: { class: 'bw_text_muted bw_fs_sm', style: 'margin-top:-6px' }, c: ['Zone: ', { t: 'span', a: { id: 'hud_zone', class: 'hop_zone' }, c: Game.zones[0].name }] },
           bw.makeCard({ title: 'How to play', content: howToTaco() }),
                     { t: 'div', a: { class: 'hop_dpad', 'aria-label': 'Touch controls' }, c: [
             dpadButton('up', '▲', 'up', 'Hop forward'),
@@ -224,7 +254,9 @@
         { t: 'li', c: [key('Space'), ' / ', key('↑'), ' / tap — hop forward'] },
         { t: 'li', c: [key('←'), ' ', key('→'), ' / swipe — sidestep to a drifting pad'] },
         { t: 'li', c: [key('↓'), ' — hop back (once in a while it saves you)'] },
-        { t: 'li', c: 'Each new row is +1. A fly is +5. Five new rows in quick succession: ribbit, +3.' },
+        { t: 'li', c: 'Each new row is +1. A fly is +5, a golden fly +15, a lotus blossom +3. Five new rows in quick succession: ribbit, +3.' },
+        { t: 'li', c: 'Keep the quick hops coming for a combo: 8 in a row doubles row points, 15 triples them. The frog glows while it lasts.' },
+        { t: 'li', c: 'Each safe bank opens a new zone: Dawn Pond, Lotus Lagoon, Sunset Marsh, Firefly Bayou, Moonlit Deep.' },
         { t: 'li', c: 'The pond scrolls down and speeds up. Pads carry you sideways; off the edge is out.' },
         { t: 'li', c: 'Grassy banks are safe: the pond waits while you rest, and reaching one is +5. After a still row of pads the next row always moves, so there is always a way forward.' },
         { t: 'li', c: 'Three lives. Lose one and you restart on the row you fell from; the score keeps.' },
@@ -292,14 +324,27 @@
     bw.loadStyles();            // structural + utility CSS first (never skip)
     bw.loadStyles(THEME);       // then the Leapfrog palette
     bw.injectCSS(customCss(), { id: 'hop_css' });
+    bw.injectCSS(animCss(), { id: 'hop_anim' });
     bw.mount('#app', pageTaco());
 
     var cards = { score: bw.el('hud_score').firstChild, best: bw.el('hud_best').firstChild, streak: bw.el('hud_streak').firstChild, lives: bw.el('hud_lives').firstChild };
     var last = {};
+    function bump(card) {
+      var v = card && card.querySelector('.bw_stat_value'); if (!v) return;
+      bw.removeClass(v, 'hop_bump'); void v.offsetWidth; bw.addClass(v, 'hop_bump');   // restart the CSS animation
+    }
     bw.sub('hopper:hud', function (d) {
+      var shown = { score: d.score, best: d.best, lives: d.lives, streak: d.streak + (d.mult > 1 ? ' \u00d7' + d.mult : '') };
       ['score', 'best', 'streak', 'lives'].forEach(function (k) {
-        if (last[k] !== d[k]) { last[k] = d[k]; var el = cards[k]; if (el && el.bw && el.bw.setValue) el.bw.setValue(String(d[k])); else bw.patch(el.querySelector('.bw_stat_value'), String(d[k])); }
+        var v = String(shown[k]);
+        if (last[k] !== v) {
+          var grew = last[k] != null && (k !== 'lives') && parseInt(v, 10) > parseInt(last[k], 10);
+          last[k] = v; var el = cards[k];
+          if (el && el.bw && el.bw.setValue) el.bw.setValue(v); else bw.patch(el.querySelector('.bw_stat_value'), v);
+          if (grew || (k === 'lives' && v !== String(Game.LIVES))) bump(el);
+        }
       });
+      if (d.zone && last.zone !== d.zone) { last.zone = d.zone; bw.patch('hud_zone', d.zone); }
     });
     bw.sub('hopper:state', function (d) {
       var ov = bw.el('hop_overlay');

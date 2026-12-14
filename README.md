@@ -10,7 +10,7 @@ Most Lilypad demos are business walkthroughs. This one is a game, because a game
 
 ## The game
 
-Frogger meets the Chrome dino. Hop a frog up an endless pond, row by row, onto lily pads that drift sideways. The pond scrolls down and speeds up, so you can't sit still. Three lives, a score, a best score, a streak bonus, flies to catch.
+Frogger meets the Chrome dino. Hop a frog up an endless pond, row by row, onto lily pads that drift sideways. The pond scrolls down and speeds up, so you can't sit still. Three lives, a score, a best score, a combo multiplier, flies to catch, and five zones to climb through.
 
 | Action | Keyboard | Touch |
 |---|---|---|
@@ -20,7 +20,10 @@ Frogger meets the Chrome dino. Hop a frog up an endless pond, row by row, onto l
 | Pause / resume | `P`, `Esc` | Esc pill at the top of the board |
 | Mute | `M` | Sound button |
 
-- +1 per new row, +5 per fly, +3 and a croak for every five new rows gained in quick succession.
+- +1 per new row, +5 per fly, +15 per golden fly, +3 per lotus blossom, +3 and a croak for every five new rows gained in quick succession.
+- Combo: keep the quick hops coming and row points double at a streak of 8 and triple at 15. The frog glows while the combo lasts.
+- Zones: each safe bank opens the next zone (Dawn Pond, Lotus Lagoon, Sunset Marsh, Firefly Bayou, Moonlit Deep). The water changes colour, a banner sweeps in, and the pond gets faster.
+- Juice: particle bursts on landings and catches, confetti on a new zone or a new best, screen shake and a flash on a splash, a blinking frog, fish shadows and fireflies. Shake and flash are off under `prefers-reduced-motion`.
 - Pads carry you sideways; off the edge is out. Fall off the bottom of the screen and you're left behind.
 - Lose a life and you restart on the row you fell from, score intact. Third loss ends the game.
 - Starting a game expands the board to the full window; game over returns to the page.
@@ -34,8 +37,9 @@ This folder is the whole demo, and it is the standard Lilypad shape:
 
 - A `Dockerfile`, one port (8080) and a `/healthz` endpoint, so the platform can build, run and monitor it.
 - An optional login gate for client-confidential demos. It's off here (`DEMO_PASS` is empty in `.env`); set `DEMO_USER` and `DEMO_PASS` to turn it on.
-- `SHARE.md`, the one-card summary a seller pastes into the shared demo list: what it is, the link, how to get in.
-- `deploy.sh` and `DEPLOY-COMMANDS.md`: repo, deploy key and Lilypad setup, then `lilypad redeploy` for every iteration.
+- `SHARE.md`, the one-card summary a seller pastes into the shared demo list: what it is, the link, how to get in, and `SHARE.json`, the same facts for the Lilypad list.
+- `lilypad.conf`: every Lilypad setting (name, repo, client, port, health path, size, notes), read by `lilypad setup --conf`.
+- `deploy.sh`: one command from a local change to a live URL. It checks the GitHub account and git identity, runs the render test, commits and pushes, then sets up, creates or redeploys based on what Lilypad reports, and waits until the demo is running (`./deploy.sh status | logs | build-logs | open` for the rest). `DEPLOY-COMMANDS.md` has the details and the by-hand steps.
 - Leapfrog branding throughout: palette and logos from lftechnology.com, recorded in `public/assets/brand.md`.
 - Sample content only, nothing connected to a live system.
 
@@ -54,7 +58,7 @@ docker build -t lilypad-hopper . && docker run -p 8080:8080 lilypad-hopper
 
 `public/index.html` also opens straight from the filesystem.
 
-Tests: `npm test` renders the page server-side with no dependencies; `npm run test:ui` plays through a game in jsdom (start, hop, lose three lives, game over, pause, mute). jsdom is not a project dependency; put it on `NODE_PATH` from a scratch folder.
+Tests: `npm test` renders the page server-side with no dependencies; `npm run test:ui` plays through a game in jsdom (start, hop, lose three lives, game over, pause, mute). Run `npm run build:standalone` first: the UI test loads `standalone.html`. jsdom is not a project dependency; put it on `NODE_PATH` from a scratch folder.
 
 ## Under the hood
 
@@ -68,14 +72,15 @@ While building it we hit a bitwrench 2.1.11 bug (SVG elements added after the fi
 public/index.html              page shell
 public/js/game.js              simulation, SVG board, input
 public/js/app.js               page: header menu, score cards, how-to, D-pad, overlays, About
-public/js/audio.js             sound effects
+public/js/audio.js             sound effects (all synthesized)
 public/vendor/                 bitwrench.js
 public/assets/                 logos, favicon, brand.md
 server.js, demo-auth.cjs       static server with the Lilypad health and login contract
 Dockerfile, docker-compose.yml, .env.example, .env
 build-standalone.js            one-file build
 render-test.cjs, ui-test.cjs   tests
-SHARE.md, DEPLOY-COMMANDS.md, deploy.sh
+SHARE.md, SHARE.json           seller card and its machine-readable twin
+lilypad.conf, deploy.sh, DEPLOY-COMMANDS.md   Lilypad config and the one-command deploy
 BITWRENCH-ISSUE.md, bitwrench-issue/   library bug write-up and repro
 ```
 

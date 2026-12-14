@@ -1,7 +1,7 @@
 /* Lilypad Hopper — sound effects.
    Everything is synthesized with the Web Audio API (no audio files): a "boing" for
    the hop, a soft thud for landing, a filtered-noise splash, blips for a fly, a croak
-   for a streak bonus. Master volume is deliberately low (0.14). Muted state persists. */
+   for a streak bonus, an arpeggio for a new zone, a sparkle run for a golden fly. Master volume is deliberately low (0.14). Muted state persists. */
 (function (root) {
   var ctx = null, master = null, muted = false, VOL = 0.14;
   try { muted = root.localStorage && root.localStorage.getItem('hopper_muted') === '1'; } catch (e) {}
@@ -87,7 +87,20 @@
     best: function () { if (!ready()) return; var t = now();
       [523, 659, 784, 1046].forEach(function (f, i) { tone('sine', f, f, 0.11, 0.3, t + i * 0.09); }); },
     start: function () { if (!ready()) return; var t = now();
-      tone('sine', 440, 660, 0.12, 0.3, t); tone('sine', 660, 880, 0.12, 0.3, t + 0.1); }
+      tone('sine', 440, 660, 0.12, 0.3, t); tone('sine', 660, 880, 0.12, 0.3, t + 0.1); },
+    // new zone: a rising major arpeggio with a soft shimmer on top
+    zone: function () { if (!ready()) return; var t = now();
+      [392, 494, 587, 784].forEach(function (f, i) { tone('triangle', f, f, 0.16, 0.28, t + i * 0.07); });
+      tone('sine', 1568, 1568, 0.4, 0.08, t + 0.28); },
+    // golden fly: a quick sparkly run
+    golden: function () { if (!ready()) return; var t = now();
+      [1047, 1319, 1568, 2093, 2637].forEach(function (f, i) { tone('sine', f, f, 0.07, 0.22, t + i * 0.045); }); },
+    // lotus bloom: two soft bell notes
+    bloom: function () { if (!ready()) return; var t = now();
+      tone('sine', 988, 988, 0.3, 0.22, t); tone('sine', 1480, 1480, 0.35, 0.12, t + 0.08); },
+    // combo step: an upward whoop, higher for x3
+    combo: function (m) { if (!ready()) return; var t = now(), b = m >= 3 ? 660 : 520;
+      tone('square', b, b * 2, 0.18, 0.12, t, 2400); tone('sine', b * 1.5, b * 3, 0.2, 0.18, t + 0.05); }
   };
   root.HopperAudio = api;
 })(typeof window !== 'undefined' ? window : (typeof globalThis !== 'undefined' ? globalThis : this));
